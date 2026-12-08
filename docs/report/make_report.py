@@ -114,58 +114,86 @@ def page_number_footer(section):
     r.font.size = Pt(10)
 
 
-# ------------------------------------------------------------------ FRONT PAGE
-logo = d.add_table(rows=1, cols=1); logo.style = 'Table Grid'; logo.alignment = WD_TABLE_ALIGNMENT.CENTER
-logo.autofit = False; logo.columns[0].width = Inches(1.6); c = logo.cell(0, 0); c.width = Inches(1.6)
-lp = c.paragraphs[0]; lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-if os.path.exists(f'{S}/lnct_logo.png'):
-    lp.add_run().add_picture(f'{S}/lnct_logo.png', width=Inches(1.4))
-else:
-    for line in ('', 'LNCT', 'LOGO', ''):
-        r = lp.add_run(line + '\n'); r.bold = True; r.font.color.rgb = RGBColor(0x99, 0x99, 0x99)
+# ------------------------------------------------------------------ FRONT PAGE (LNCT format)
+def page_border(section):
+    sp = section._sectPr; b = OxmlElement('w:pgBorders'); b.set(qn('w:offsetFrom'), 'page')
+    for side in ('top', 'left', 'bottom', 'right'):
+        e = OxmlElement(f'w:{side}'); e.set(qn('w:val'), 'double'); e.set(qn('w:sz'), '6')
+        e.set(qn('w:space'), '24'); e.set(qn('w:color'), '000000'); b.append(e)
+    sp.find(qn('w:pgMar')).addnext(b)
+page_border(d.sections[0])
 
-para('LAKSHMI NARAIN COLLEGE OF TECHNOLOGY, BHOPAL', bold=True, size=15, align='c', before=10, after=2, color=BLUE)
-para('Department of Computer Science & Engineering', size=12, align='c', after=26)
-para('A PROJECT REPORT ON', bold=True, size=13, align='c', after=8)
-para('ClaimCheck', bold=True, size=30, align='c', after=2, color=BLUE)
-para('AI-Powered Dispute Defence Assistant for PayPal Merchants', bold=True, size=15, align='c', after=10)
-para('Built for the PayPal AI Hackathon 2026', italic=True, size=12, align='c', after=30)
+para('LAKSHMI NARAIN COLLEGE OF TECHNOLOGY', size=14, align='c', after=2, before=20)
+para('BHOPAL', size=14, align='c', after=10)
+lp = d.add_paragraph(); lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+lp.add_run().add_picture(f'{S}/lnct_logo.png', width=Inches(1.55))
+para('INTERNSHIP / MINI PROJECT', size=12, align='c', before=10, after=2)
+para('BT-107', size=12, align='c', after=8)
+para('A PROJECT REPORT ON', size=10, align='c', after=2)
+para('CLAIMCHECK', bold=True, size=18, align='c', after=0)
+para('(AI-Powered Dispute Defence Assistant for PayPal Merchants)', size=12, align='c', after=6)
+para('SESSION 2026-27', size=12, align='c', after=90)
 
 t = d.add_table(rows=1, cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER
-left, right = t.cell(0, 0), t.cell(0, 1)
-def block(cell, title, lines, align):
-    p = cell.paragraphs[0]; p.alignment = align
-    r = p.add_run(title + '\n'); r.bold = True; r.font.size = Pt(13); r.font.color.rgb = BLUE
-    for ln in lines:
-        q = cell.add_paragraph(); q.alignment = align; q.paragraph_format.space_after = Pt(2)
-        add_runs(q, ln, size=12)
-block(left, 'Submitted By:', [
-    '**Prakhar Porwal**', 'Enrollment No.: ____________',
-    '**Team Member 2**', 'Enrollment No.: ____________',
-    '**Team Member 3**', 'Enrollment No.: ____________',
-    '**Team Member 4**', 'Enrollment No.: ____________',
-    'B.Tech, 2nd Year (CSE)'], WD_ALIGN_PARAGRAPH.LEFT)
-block(right, 'Submitted To:', [
-    '**Prof. / Dr. ____________**', 'Project Guide', 'Department of CSE', 'LNCT, Bhopal'], WD_ALIGN_PARAGRAPH.RIGHT)
+t.autofit = False
+for j, w in enumerate((3.4, 2.6)): t.columns[j].width = Inches(w); t.cell(0, j).width = Inches(w)
+def lines(cell, items):
+    first = True
+    for txt, gap in items:
+        q = cell.paragraphs[0] if first else cell.add_paragraph(); first = False
+        q.paragraph_format.space_after = Pt(0); q.paragraph_format.space_before = Pt(gap)
+        q.paragraph_format.line_spacing = 1.0
+        add_runs(q, txt, size=10.5)
+TEAM = [('PRAKHAR PORWAL', '283', '0103CS251286'),
+        ('OJASHVA PRATEEK JADIA', '259', '0103CS251262'),
+        ('PIYUSH SHIVNANI', '276', '0103CS251279')]
+items = [('SUBMITTED BY:', 0)]
+for i, (n, roll, enr) in enumerate(TEAM):
+    items += [(f'NAME – **{n}**', 8 if i else 6), (f'CLASS ROLL NO. – {roll}', 0), (f'ENROLLMENT NO. – **{enr}**', 0)]
+items += [('BRANCH – **CSE**', 8), ('SECTION – **III-D**', 0)]
+lines(t.cell(0, 0), items)
+lines(t.cell(0, 1), [('SUBMITTED TO:', 0), ('**PROF. SUSHEEL GUPTA**', 6)])
 
-para('Session 2026 – 27', bold=True, size=12, align='c', before=40)
-
-# ------------------------------------------------------------------ INDEX (new section with page numbers)
+# ------------------------------------------------------------------ PRELIMINARY PAGES (numbered section)
 sec = d.add_section(WD_SECTION.NEW_PAGE); page_number_footer(sec)
-h = d.add_heading('INDEX', level=1); h.alignment = WD_ALIGN_PARAGRAPH.CENTER
-for r in h.runs: r.font.name = 'Times New Roman'; r.font.size = Pt(18); r.font.color.rgb = BLUE
+sec._sectPr.remove(sec._sectPr.find(qn('w:pgBorders'))) if sec._sectPr.find(qn('w:pgBorders')) is not None else None
+
+def prelim(title):
+    h = d.add_heading(title, level=1); h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for r in h.runs: r.font.name = 'Times New Roman'; r.font.size = Pt(18); r.font.color.rgb = BLUE
+    h.paragraph_format.space_after = Pt(16)
+
+prelim('ACKNOWLEDGEMENT')
+body('We would like to express our sincere gratitude to **Prof. Susheel Gupta**, our project guide, for his valuable guidance, encouragement and constant support throughout the development of this project. His suggestions helped us shape the idea of ClaimCheck into a working system.')
+body('We are thankful to the Head of the Department of Computer Science & Engineering and to the management of **Lakshmi Narain College of Technology, Bhopal** for providing us with the facilities and the opportunity to work on this Internship / Mini Project (BT-107).')
+body('We also thank the organisers of the **PayPal AI Hackathon 2026** and the sponsor teams (PayPal, Google, AG Grid, Render and APIMatic) for their developer tools, documentation and sandbox environments, which made it possible to build and test the project on real APIs.')
+body('Finally, we thank our families and friends for their patience and motivation during the long hours of development and testing.')
+para('')
+sig = d.add_paragraph(); sig.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+add_runs(sig, '**Prakhar Porwal** (0103CS251286)\n**Ojashva Prateek Jadia** (0103CS251262)\n**Piyush Shivnani** (0103CS251279)')
+
+d.add_paragraph().paragraph_format.page_break_before = True
+prelim('ABSTRACT')
+body('When a buyer opens an "Item Not Received" dispute on PayPal, a small merchant has only a few days to prove that the parcel was delivered. Most sellers handle this by hand: they read the buyer\'s message, search through tracking PDFs, invoices and chat screenshots, and write a reply, often without knowing which evidence matters. Weak or late replies lose money that the seller should have kept.')
+body('**ClaimCheck** is an AI-powered web application that automates this work while keeping the merchant in control. It fetches disputes from the PayPal Disputes API (or receives them instantly through a webhook), reads the merchant\'s evidence using OCR in English and Hindi, and splits the buyer\'s complaint into separate atomic claims. Each claim is checked against the evidence and marked **Contradicted**, **Supported** or **Unverified**, and every verdict must cite a specific piece of evidence. The system lists missing evidence, computes an explainable evidence-strength score from 0 to 10 using fixed rules in code, and drafts a defence report that the merchant edits and approves before it is sent to PayPal.')
+body('The project is built with React, Tailwind CSS, AG Grid and AG Studio on the frontend, Python FastAPI on the backend, Google Gemini and Tesseract OCR for document understanding, and Render with PostgreSQL for deployment. Buyer personal data is masked before any AI call, file contents are treated strictly as data to prevent prompt injection, and the system honestly recommends a refund when the evidence shows the buyer is right. In testing, ClaimCheck drafted a complete, evidence-backed defence in about one minute, compared with roughly twenty minutes by hand, and the backend is covered by 72 automated tests.')
+p_ = para('**Keywords:** PayPal disputes, claim verification, large language models, OCR, PII masking, FastAPI, React, explainable scoring.', align='j', before=10)
+
+# ------------------------------------------------------------------ INDEX
+d.add_paragraph().paragraph_format.page_break_before = True
+prelim('INDEX')
 INDEX = [
     ('1', 'Introduction', ['1.1 Background', '1.2 Problem Statement', '1.3 Why this Project is Important', '1.4 Objectives']),
     ('2', 'Literature Review', ['2.1 Existing Approaches', '2.2 Related Research', '2.3 Research Gap and How ClaimCheck Resolves It']),
-    ('3', 'Technology Stack', ['3.1 Frontend', '3.2 Backend', '3.3 AI and Document Processing', '3.4 Cloud, Database and Tools']),
+    ('3', 'Technology Stack', ['3.1 Frontend', '3.2 Backend', '3.3 AI and Document Processing', '3.4 Cloud, Database and Tools', '3.5 System Requirements']),
     ('4', 'Specific Parts Used in the Project', ['4.1 System Modules', '4.2 AI Pipeline Components', '4.3 Sponsor Integrations']),
-    ('5', 'Implementation', ['5.1 System Architecture', '5.2 Workflow', '5.3 Evidence Strength Score', '5.4 Security and Privacy', '5.5 Testing']),
-    ('6', 'Results', ['6.1 Owner (Admin) View', '6.2 Merchant (User) View', '6.3 Analysis Output']),
+    ('5', 'Implementation', ['5.1 System Architecture', '5.2 Workflow', '5.3 Evidence Strength Score', '5.4 Security and Privacy', '5.5 Database Design', '5.6 API Endpoints', '5.7 Testing']),
+    ('6', 'Results', ['6.1 Owner (Admin) View', '6.2 Merchant (User) View', '6.3 Analysis Output', '6.4 Dark Mode', '6.5 Summary of Results']),
     ('7', 'Conclusion', []),
     ('8', 'Future Scope', []),
     ('9', 'References', []),
 ]
-rows = [['S. No.', 'Chapter / Topic', 'Page No.']]
+rows = [['S. No.', 'Chapter / Topic', 'Page No.'], ['', '**Acknowledgement**', PAGES.get('Acknowledgement', '')], ['', '**Abstract**', PAGES.get('Abstract', '')]]
 for n, title, subs in INDEX:
     rows.append([n, f'**{title}**', PAGES.get(title, '')])
     for s_ in subs: rows.append(['', '      ' + s_, ''])
@@ -173,6 +201,10 @@ it = table(rows, widths=[0.8, 4.4, 1.0])
 for row in it.rows:
     row.cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
     row.cells[2].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for c_ in row.cells:
+        for p_ in c_.paragraphs:
+            p_.paragraph_format.line_spacing = 1.0
+            for r_ in p_.runs: r_.font.size = Pt(10.5)
 
 # ------------------------------------------------------------------ 1 INTRODUCTION
 chapter(1, 'Introduction')
@@ -269,6 +301,17 @@ table([
     ['Git, GitHub, Postman', 'Version control and API testing'],
 ], widths=[2.2, 4.1])
 
+sub('3.5 System Requirements')
+table([
+    ['Requirement', 'Development / Server', 'Client (Merchant)'],
+    ['Processor', 'Intel i3 / Ryzen 3 or better', 'Any modern CPU'],
+    ['RAM', '8 GB (4 GB minimum)', '4 GB'],
+    ['Storage', '2 GB free (dependencies + database)', '—'],
+    ['Operating system', 'Windows 10/11, Linux or macOS', 'Any OS with a modern browser'],
+    ['Software', 'Python 3.11+, Node.js 20+, Tesseract OCR (eng + hin), Git', 'Chrome, Edge, Firefox or Safari'],
+    ['Network', 'Internet for PayPal Sandbox and Gemini (optional)', 'Internet connection'],
+], widths=[1.4, 2.7, 2.2])
+
 # ------------------------------------------------------------------ 4 SPECIFIC PARTS
 chapter(4, 'Specific Parts Used in the Project')
 sub('4.1 System Modules')
@@ -353,8 +396,45 @@ bullets([
     'On the public demo, Save settings, Reset demo and real Sandbox actions require the owner\'s **action key**.',
     'Per-visitor rate limits protect the AI quota (10 analyses, 30 file actions, 30 assistant questions per hour).',
 ])
-sub('5.5 Testing')
+sub('5.5 Database Design')
+body('The database is defined with SQLAlchemy models. SQLite is used locally and PostgreSQL (Neon) in production. Uploaded files are stored inside the database so that the web service and the Render Workflow workers can share them.')
+table([
+    ['Table', 'Main contents'],
+    ['disputes', 'Dispute ID, buyer, item, amount, reason, buyer message, deadline, status, source (demo / Sandbox)'],
+    ['evidence', 'File name, tag, file bytes, OCR confidence, extracted facts, integrity result'],
+    ['analyses', 'Claims, cross-check verdicts, gaps, score, label, report draft, engine used, timings'],
+    ['audit_log', 'Every action with time: analysis run, report edited, submitted, refunded'],
+    ['merchant_settings', 'Business name, address, email, website (the PII allowlist)'],
+    ['llm_cache', 'Hash of each AI request and its response, to save quota'],
+    ['prompt_log', 'Masked prompts sent to the AI, used by the privacy test'],
+], widths=[1.6, 4.7])
+sub('5.6 API Endpoints')
+table([
+    ['Method', 'Endpoint', 'Purpose'],
+    ['GET', '/api/disputes', 'List disputes for the inbox'],
+    ['GET', '/api/disputes/{id}', 'Dispute details with evidence and analysis'],
+    ['POST', '/api/disputes/{id}/evidence', 'Upload evidence files'],
+    ['POST', '/api/disputes/{id}/analyse', 'Start the AI analysis'],
+    ['PUT', '/api/disputes/{id}/report', 'Save the edited report'],
+    ['POST', '/api/disputes/{id}/submit', 'Send evidence to PayPal (provide-evidence)'],
+    ['POST', '/api/disputes/{id}/accept-claim', 'Refund the buyer (accept-claim)'],
+    ['GET', '/api/disputes/{id}/report.pdf', 'Download the report as PDF'],
+    ['POST', '/api/webhooks/paypal', 'Receive and verify PayPal dispute webhooks'],
+    ['GET', '/api/analytics', 'Data for the analytics dashboard'],
+], widths=[0.8, 2.6, 2.9])
+sub('5.7 Testing')
 body('The backend has **72 automated pytest tests** covering extraction (including a Hindi chat image), PII masking, the scoring rules, the claim cross-check, the PayPal client against both mock and Sandbox response shapes, the API endpoints, rate limits and the workflow safety net. The frontend was checked with axe-core for accessibility in light and dark mode.')
+table([
+    ['Test file', 'What it verifies'],
+    ['test_extraction.py', 'Facts are read from PDFs and images, including a Hindi chat screenshot'],
+    ['test_masking.py', 'Names, emails, phones, addresses and card numbers are masked; merchant details are not'],
+    ['test_pipeline.py', 'The three demo cases give the expected verdicts and scores'],
+    ['test_crosscheck_matching.py', 'Verdicts without a valid evidence ID are downgraded'],
+    ['test_paypal_client.py', 'Requests and parsing for PayPal Sandbox and mock data, webhook verification'],
+    ['test_api.py', 'All REST endpoints, uploads and report export'],
+    ['test_protections.py', 'Action key and per-visitor rate limits'],
+    ['test_workflow_safety_net.py', 'An analysis never gets stuck or runs twice'],
+], widths=[2.3, 4.0])
 
 # ------------------------------------------------------------------ 6 RESULTS
 chapter(6, 'Results')
@@ -365,10 +445,15 @@ figure(f'{S}/rep/analytics.png', 'Analytics dashboard (AG Studio): money at risk
 sub('6.2 Merchant (User) View')
 figure(f'{S}/rep/landing.png', 'Landing page with the glassmorphism design')
 figure(f'{S}/rep/inbox.png', 'Dispute inbox sorted by deadline; urgent disputes highlighted in red')
+figure(f'{S}/rep/calendar.png', 'Deadlines calendar showing response due dates')
 figure(f'{S}/rep/evidence.png', 'Dispute page after loading evidence: extracted facts, OCR confidence and the amber confirmation warning')
 sub('6.3 Analysis Output')
 figure(f'{S}/rep/cve.png', 'Strong-evidence case: score High 9/10, evidence checklist and the editable defence report', width=5.4)
 figure(f'{S}/rep/hon.png', 'Honesty case: both buyer claims are Supported (parcel returned to sender), score Low 0/10, so ClaimCheck recommends a refund', width=5.4)
+sub('6.4 Dark Mode')
+body('Every page supports light and dark mode. The colours come from one set of design tokens, so text contrast stays readable in both themes.')
+figure(f'{S}/final/dispute-dark.png', 'Dispute page in dark mode with the frosted-glass cards')
+sub('6.5 Summary of Results')
 table([
     ['Demo case', 'Expected outcome', 'ClaimCheck result'],
     ['PP-D-48213 (strong evidence)', 'Merchant should win', 'High 9/10 – Fight this dispute'],
