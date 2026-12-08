@@ -166,7 +166,6 @@ def prelim(title):
 prelim('ACKNOWLEDGEMENT')
 body('We would like to express our sincere gratitude to **Prof. Susheel Gupta**, our project guide, for his valuable guidance, encouragement and constant support throughout the development of this project. His suggestions helped us shape the idea of ClaimCheck into a working system.')
 body('We are thankful to the Head of the Department of Computer Science & Engineering and to the management of **Lakshmi Narain College of Technology, Bhopal** for providing us with the facilities and the opportunity to work on this Internship / Mini Project (BT-107).')
-body('We also thank the organisers of the **PayPal AI Hackathon 2026** and the sponsor teams (PayPal, Google, AG Grid, Render and APIMatic) for their developer tools, documentation and sandbox environments, which made it possible to build and test the project on real APIs.')
 body('Finally, we thank our families and friends for their patience and motivation during the long hours of development and testing.')
 para('')
 sig = d.add_paragraph(); sig.alignment = WD_ALIGN_PARAGRAPH.RIGHT
