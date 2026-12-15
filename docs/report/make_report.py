@@ -52,9 +52,11 @@ def bullets(items):
 
 
 def numbered(items):
-    for t in items:
-        p = d.add_paragraph(style='List Number'); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        p.paragraph_format.space_after = Pt(3); add_runs(p, t)
+    # numbers written as text, so every list starts again at 1
+    for i, t in enumerate(items, 1):
+        p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.left_indent = Inches(0.35); p.paragraph_format.first_line_indent = Inches(-0.3)
+        p.paragraph_format.space_after = Pt(3); add_runs(p, f'{i}.  ' + t)
 
 
 def chapter(num, title):
@@ -89,6 +91,12 @@ def table(rows, widths=None, header=True):
     if widths:
         t.autofit = False
         for j, w in enumerate(widths): t.columns[j].width = Inches(w)
+    # keep the whole table on one page: rows never split, every row stays with the next one
+    for i, row in enumerate(t.rows):
+        trPr = row._tr.get_or_add_trPr(); cs = OxmlElement('w:cantSplit'); trPr.append(cs)
+        if i < len(t.rows) - 1:
+            for c_ in row.cells:
+                for p_ in c_.paragraphs: p_.paragraph_format.keep_with_next = True
     d.add_paragraph().paragraph_format.space_after = Pt(2)
     return t
 
@@ -126,7 +134,7 @@ page_border(d.sections[0])
 para('LAKSHMI NARAIN COLLEGE OF TECHNOLOGY', size=14, align='c', after=2, before=20)
 para('BHOPAL', size=14, align='c', after=10)
 lp = d.add_paragraph(); lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-lp.add_run().add_picture(f'{S}/lnct_logo.png', width=Inches(1.55))
+lp.add_run().add_picture(f'{S}/lnct_logo.png', width=Inches(2.0))
 para('INTERNSHIP / MINI PROJECT', size=12, align='c', before=10, after=2)
 para('BT-107', size=12, align='c', after=8)
 para('A PROJECT REPORT ON', size=10, align='c', after=2)
@@ -149,7 +157,7 @@ TEAM = [('PRAKHAR PORWAL', '283', '0103CS251286'),
         ('PIYUSH SHIVNANI', '276', '0103CS251279')]
 items = [('SUBMITTED BY:', 0)]
 for i, (n, roll, enr) in enumerate(TEAM):
-    items += [(f'NAME – **{n}**', 8 if i else 6), (f'CLASS ROLL NO. – {roll}', 0), (f'ENROLLMENT NO. – **{enr}**', 0)]
+    items += [(f'**NAME – {n}**', 8 if i else 6), (f'CLASS ROLL NO. – {roll}', 0), (f'ENROLLMENT NO. – **{enr}**', 0)]
 items += [('BRANCH – **CSE**', 8), ('SECTION – **III-D**', 0)]
 lines(t.cell(0, 0), items)
 lines(t.cell(0, 1), [('SUBMITTED TO:', 0), ('**PROF. SUSHEEL GUPTA**', 6)])
