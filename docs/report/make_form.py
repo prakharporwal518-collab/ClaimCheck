@@ -71,7 +71,7 @@ t = d.add_table(rows=3, cols=4); no_borders(t); widths(t, [1.95, 2.6, 1.75, W - 
 data = [
     ['•  Project Title:', 'ClaimCheck – AI-Powered Dispute Defence Assistant for PayPal Merchants', 'Approved Date:', ' '],
     ['•  Tools Required:', 'React, Tailwind CSS, AG Grid / AG Studio, Python FastAPI, Google Gemini API, Tesseract OCR, PostgreSQL / SQLite, Render, PayPal Sandbox API, Git & GitHub', '', ''],
-    ['•  Starting Date:', '06-11-2026', 'Expected completion:', '16-12-2026'],
+    ['•  Starting Date:', '15-10-2026', 'Expected completion:', '16-12-2026'],
 ]
 for i, row in enumerate(data):
     for j, v in enumerate(row):
@@ -83,11 +83,11 @@ for extra in m.paragraphs[1:]: extra._p.getparent().remove(extra._p)
 d.add_paragraph().paragraph_format.space_after = Pt(0)
 
 PH = [
-    ('06-11-2026', 'Problem study, requirement analysis and system design; core web app built (React + FastAPI), evidence upload and OCR (English + Hindi).'),
-    ('07-11-2026', 'PayPal Disputes API (Sandbox) integration, dispute webhook, and deployment on Render.'),
-    ('08-11-2026 to 09-11-2026', 'AI pipeline: PII masking, claim breakdown, claim-vs-evidence cross-check, evidence score; AG Grid inbox and AG Studio analytics.'),
-    ('10-11-2026', 'UI/UX improvements (theme, animations, glassmorphism), security (action key, rate limits) and testing (72 automated tests).'),
-    ('02-12-2026 to 15-12-2026', 'Project report and documentation, final testing and presentation preparation.'),
+    ('15-10-2026 to 25-10-2026', 'Problem identification, study of the PayPal dispute process, literature review and requirement analysis.'),
+    ('26-10-2026 to 05-11-2026', 'Learning the tools (React, FastAPI, Gemini, OCR); system design: architecture, database and UI design.'),
+    ('06-11-2026 to 07-11-2026', 'Core web app (React + FastAPI), evidence upload and OCR (English + Hindi), PayPal Sandbox API, deployment on Render.'),
+    ('08-11-2026 to 10-11-2026', 'AI pipeline (PII masking, claim cross-check, evidence score), AG Grid / AG Studio analytics, security and 72 automated tests.'),
+    ('11-11-2026 to 15-12-2026', 'Testing with demo cases, bug fixing, UI refinement, project report and presentation preparation.'),
 ]
 g = d.add_table(rows=6, cols=6); g.style = 'Table Grid'; g.alignment = WD_TABLE_ALIGNMENT.CENTER
 widths(g, [0.75, 0.95, 2.2, 1.2, 1.1, W - 6.2])
