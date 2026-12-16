@@ -61,7 +61,7 @@ heading('1.  TEAM DETAILS')
 fields([
     ['•  Project: Major/Minor:', 'Minor (Mini Project, BT-107)', 'Group No:', ' '],
     ['•  Name of Students: (S.1)', 'Prakhar Porwal', '(S.2)', 'Ojashva Prateek Jadia'],
-    ['•                            (S.3)', 'Piyush Shivnani', '(S.4)', '—'],
+    ['•                            (S.3)', 'Piyush Shivnani', '(S.4)', 'Prabhanshu Choubey'],
     ['•  Branch :', 'CSE (Section III-D)', 'Semester:', 'III'],
     ["•  Guide's Name :", 'Prof. Susheel Gupta', 'Specialization:', 'AI & Full-Stack Web Development'],
 ])

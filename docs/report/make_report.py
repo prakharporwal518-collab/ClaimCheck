@@ -140,7 +140,7 @@ para('BT-107', size=12, align='c', after=8)
 para('A PROJECT REPORT ON', size=10, align='c', after=2)
 para('CLAIMCHECK', bold=True, size=18, align='c', after=0)
 para('(AI-Powered Dispute Defence Assistant for PayPal Merchants)', size=12, align='c', after=6)
-para('SESSION 2026-27', size=12, align='c', after=90)
+para('SESSION 2026-27', size=12, align='c', after=50)
 
 t = d.add_table(rows=1, cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER
 t.autofit = False
@@ -154,7 +154,8 @@ def lines(cell, items):
         add_runs(q, txt, size=10.5)
 TEAM = [('PRAKHAR PORWAL', '283', '0103CS251286'),
         ('OJASHVA PRATEEK JADIA', '259', '0103CS251262'),
-        ('PIYUSH SHIVNANI', '276', '0103CS251279')]
+        ('PIYUSH SHIVNANI', '276', '0103CS251279'),
+        ('PRABHANSHU CHOUBEY', '279', '0103CS25182')]
 items = [('SUBMITTED BY:', 0)]
 for i, (n, roll, enr) in enumerate(TEAM):
     items += [(f'**NAME – {n}**', 8 if i else 6), (f'CLASS ROLL NO. – {roll}', 0), (f'ENROLLMENT NO. – **{enr}**', 0)]
@@ -177,7 +178,7 @@ body('We are thankful to the Head of the Department of Computer Science & Engine
 body('Finally, we thank our families and friends for their patience and motivation during the long hours of development and testing.')
 para('')
 sig = d.add_paragraph(); sig.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-add_runs(sig, '**Prakhar Porwal** (0103CS251286)\n**Ojashva Prateek Jadia** (0103CS251262)\n**Piyush Shivnani** (0103CS251279)')
+add_runs(sig, '**Prakhar Porwal** (0103CS251286)\n**Ojashva Prateek Jadia** (0103CS251262)\n**Piyush Shivnani** (0103CS251279)\n**Prabhanshu Choubey** (0103CS25182)')
 
 d.add_paragraph().paragraph_format.page_break_before = True
 prelim('ABSTRACT')
